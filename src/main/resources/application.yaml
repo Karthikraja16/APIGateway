@@ -1,0 +1,34 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+          - id: auth-service
+            uri: lb://auth-service
+            predicates:
+            - Path=/auth/**
+            filters:
+            - name: CircuitBreaker
+              args:
+                name: authCircuitBreaker
+                fallBackUri: forward:/fallback/auth
+          - id: hr-service
+            uri: lb://hrservice
+            predicates:
+            - Path=/hr/**
+            filters:
+            - name: CircuitBreaker
+              args:
+                name: hrCircuitBreaker
+                fallBackUri: forward:/fallback/hr
+#resilience4j:
+#  circuitbreaker:
+#    instances:
+#      auth-service:
+
+              
